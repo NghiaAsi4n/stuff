@@ -1,0 +1,401 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Christmas wish tree</title>
+<meta name="claude:search" content="A 3D mistletoe Christmas tree hung with greeting cards from friends, with falling snow, birds and a snowy forest. Read the wishes and hang a new card.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Dancing+Script:wght@700&display=swap">
+<style>
+/* Một cây đêm Noel: thân nâu, tán tầm gửi, thiệp giấy kem buộc chỉ đỏ. Chỉ một giao diện ban đêm. */
+:root{color-scheme:dark;--sky:#0b1a36;--sky2:#2b5076;--snow:#eef4fc;--paper:#fff8e8;--ink:#2a2a1f;--red:#b81f2e;--gold:#f0c563;--text:#f7f1df}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2) 70%,#6c8fb4);background-color:var(--sky);color:var(--text);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding-block:20px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{margin:0;font:700 clamp(30px,6vw,46px)/1.15 "Dancing Script",cursive;text-wrap:balance}
+header p{margin:2px 0 0;color:#c9d6ea}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff55;background:#ffffff14;color:var(--text);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--gold);color:#fff;font-weight:600}
+main{position:relative;max-width:980px;margin:0 auto}
+main::before{content:"";position:absolute;left:50%;bottom:-1px;width:100vw;height:80px;transform:translateX(-50%);background:var(--snow);border-radius:50% 50% 0 0/34px 34px 0 0}
+#tree{position:absolute;left:0;top:0;width:100%;height:100%}
+#cards{position:relative;z-index:1;display:flex;flex-direction:column;gap:30px;padding:130px 10px 0}
+.row{display:flex;justify-content:center;gap:clamp(8px,2vw,22px)}
+.card{position:relative;width:min(198px,calc(50% - 6px));min-width:0;background:var(--paper);color:var(--ink);border-radius:12px;border:2px solid var(--gold);padding:14px 12px 10px;box-shadow:0 8px 18px #00000055;transform:rotate(var(--r));transform-origin:50% -18px;text-align:center;overflow-wrap:anywhere}
+.card::before{content:"";position:absolute;left:50%;top:-20px;width:2px;height:24px;background:var(--red)}
+.card::after{content:"";position:absolute;left:calc(50% - 5px);top:2px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--gold);box-sizing:content-box;margin-left:-1px}
+.card:hover{animation:swing 1.2s ease-in-out}
+@keyframes swing{25%{transform:rotate(3deg)}60%{transform:rotate(-2.5deg)}}
+.card p{margin:2px 0 6px;font-size:13.5px}
+.card b{font:700 21px/1.2 "Dancing Script",cursive;color:var(--red)}
+.card button{min-height:28px;padding:0 10px;margin-top:4px;font-size:12px;color:var(--red);border-color:#b81f2e66;background:none}
+.ground{position:relative;z-index:1;height:230px}
+footer{position:relative;z-index:1;background:var(--snow);color:#3b4a63;text-align:center;font-size:13px;padding:8px 16px 24px}
+dialog{width:min(400px,calc(100% - 32px));border:2px solid var(--gold);border-radius:18px;background:var(--paper);color:var(--ink);color-scheme:light;padding:20px}
+dialog::backdrop{background:#030a1bcc}
+dialog h2{margin:0 0 10px;font:700 30px "Dancing Script",cursive;color:var(--red)}
+label{display:block;font-size:13px;margin-bottom:10px}
+input,textarea{width:100%;margin-top:4px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid #cbb98a;border-radius:10px;background:#fff;color:var(--ink)}
+dialog .btns{justify-content:flex-end}dialog button{color:var(--ink);border-color:#cbb98a}dialog button.pri{color:#fff}
+#msg{color:var(--red);font-size:13px;margin:0 0 10px}#msg:empty{display:none}
+@media(max-width:520px){.card p{font-size:12.5px}#cards{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.card:hover{animation:none}}
+#stage{position:relative;height:max(540px,calc(100vh - 150px));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+#stage.drag{cursor:grabbing}
+#gl{display:block;width:100%;height:100%}
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#tags .card{position:absolute;left:0;top:0;width:180px;pointer-events:auto;cursor:pointer;animation:none;transform-origin:50% 50%}
+#tags .card p{font-size:13px}
+.seg{display:flex;border:1px solid #ffffff55;border-radius:99px;padding:3px}
+.seg button{min-height:36px;border:0;background:none;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--red);font-weight:600}
+.seg button:disabled{opacity:.4}
+#bg{position:fixed;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body{position:relative;z-index:0}
+.fly{animation:fly linear infinite}@keyframes fly{from{transform:translateX(-80px)}to{transform:translateX(calc(100vw + 80px))}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .28s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(-.5)}}
+@media(prefers-reduced-motion:reduce){.fly,.wing{animation:none}}
+</style>
+<svg id="bg" aria-hidden="true"></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <div><h1>Christmas Wish Tree</h1><p id="count"></p></div>
+  <div class="btns"><div class="seg" role="group" aria-label="View"><button data-v="3d" aria-pressed="true">3D</button><button data-v="flat" aria-pressed="false">Flat</button></div><button id="snowBtn" aria-pressed="true">Snow off</button><button class="pri" id="add">Hang a wish</button></div>
+</header>
+<div id="stage" aria-label="3D wish tree, drag to rotate"><div id="tags"></div></div>
+<main hidden>
+  <svg id="tree" aria-hidden="true"></svg>
+  <div id="cards"></div>
+  <div class="ground"></div>
+</main>
+<footer>Drag to turn the tree and tap a card to bring it forward. The first 12 cards are sample wishes.</footer>
+<dialog id="dlg">
+  <form id="form">
+    <h2>Write a card</h2>
+    <label>Your name<input id="name" maxlength="30" required autocomplete="name"></label>
+    <label>Your wish<textarea id="text" rows="3" maxlength="140" required></textarea></label>
+    <p id="msg" role="alert"></p>
+    <div class="btns"><button type="button" id="cancel">Close</button><button class="pri" type="submit">Hang it</button></div>
+  </form>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const SAMPLES = [
+  ['Minh Anh','Merry Christmas! Stay cozy and keep smiling all season.'],
+  ['Quốc Bảo','Happy holidays! More sleep, less stress and a nice raise next year.'],
+  ['Thu Hà','May our little group keep spending Christmas together every year.'],
+  ['Gia Huy','If Santa forgets you this year, I will make up for the gift.'],
+  ['Khánh Linh','May everything you wish for tonight come true very soon.'],
+  ['Đức Nam','Warm heart, full belly and a happy wallet. Merry Christmas!'],
+  ['Phương Thảo','Wishing you a peaceful holiday with the people you love.'],
+  ['Tuấn Kiệt','May you have someone to kiss under the mistletoe this year!'],
+  ['Bảo Ngọc','Sending you a big hug and a mug of hot cocoa.'],
+  ['Hoàng Long','Good health, and may your deadlines be kind to you.'],
+  ['Mai Chi','May you always sparkle like the lights on this tree.'],
+  ['Nhật Minh','Here is to new places and good stories in the new year!']
+];
+const $ = s => document.querySelector(s);
+let shared = [], local = [], db = null, me = null, admin = false, T = null, mode3d = true;
+
+function rnd(a){return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function makeCard(w){
+  const c = document.createElement('article'); c.className = 'card';
+  const p = document.createElement('p'), b = document.createElement('b');
+  p.textContent = String(w.text ?? ''); b.textContent = String(w.name ?? '');
+  c.append(p, b);
+  if (w.id && (admin || (me && w.by === me))) {
+    const d = document.createElement('button'); d.type = 'button'; d.textContent = 'Remove card';
+    d.onclick = async () => {
+      if (d.dataset.sure) { try { await db.collection('wishes').doc(w.id).delete(); } catch { d.textContent = 'Could not remove'; } }
+      else { d.dataset.sure = 1; d.textContent = 'Tap again to remove'; }
+    };
+    c.append(document.createElement('br'), d);
+  }
+  return c;
+}
+
+function render(){
+  const all = SAMPLES.map(([name,text])=>({name,text})).concat(shared, local);
+  $('#count').textContent = all.length + ' wishes from friends';
+  $('#stage').hidden = !mode3d; $('main').hidden = mode3d; $('#bg').style.display = mode3d ? 'none' : '';
+  const box = $('#cards'), tags = $('#tags');
+  box.textContent = ''; tags.textContent = '';
+  if (mode3d) { T.place(all.map(w => tags.appendChild(makeCard(w)))); return; }
+  const narrow = box.clientWidth < 620, mid = box.clientWidth < 860, shape = [2,3,4,3];
+  for (let i = 0, k = 0; i < all.length; k++) {
+    const n = narrow ? (k === 0 ? 1 : 2) : mid ? (k === 0 ? 2 : 3) : (shape[k] || 4);
+    const row = document.createElement('div'); row.className = 'row';
+    for (const w of all.slice(i, i + n)) {
+      const c = row.appendChild(makeCard(w));
+      c.style.setProperty('--r', ((rnd(i + row.children.length * 7)() - .5) * 5).toFixed(1) + 'deg');
+    }
+    box.append(row); i += n;
+  }
+  drawTree();
+}
+
+// ---------- cây 3D ----------
+function init3D(){
+  if (!window.THREE) return null;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); } catch { return null; }
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const stage = $('#stage'), canvas = renderer.domElement; canvas.id = 'gl'; canvas.setAttribute('aria-hidden', 'true');
+  stage.prepend(canvas);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 1, 6000), r = rnd(31), V = (x,y,z) => new THREE.Vector3(x,y,z);
+  scene.add(new THREE.HemisphereLight(0xdfeaff, 0x40506a, .85));
+  const sun = new THREE.DirectionalLight(0xfff1d6, .65); sun.position.set(300, 700, 500); scene.add(sun);
+  const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({color, roughness: .75}, extra));
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); scene.add(m); return m; };
+  const bark = std(0x6b472c), red = std(0xc3202f, {roughness: .45});
+  // nền tuyết, thân, rễ, cành
+  const snowMat = std(0xeef4fc, {emissive: 0x2c3850, roughness: 1});
+  scene.fog = new THREE.Fog(0x3d6289, 1100, 2600);
+  const ground = add(new THREE.CircleGeometry(2600, 96), snowMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -4;
+  for (let i = 0; i < 46; i++) { const a = r()*6.283, d = 170 + r()*900, m = add(new THREE.SphereGeometry(30 + r()*80, 20, 10), snowMat); m.position.set(Math.sin(a)*d, -6, Math.cos(a)*d); m.scale.y = .18 + r()*.1; }
+  const pines = [], needle = [std(0x1d4a44), std(0x2d6058)], trunkMat = std(0x4a3022);
+  for (let i = 0; i < 90; i++) {
+    const g = new THREE.Group(), a = i*2.39996, d = 390 + r()*850, h = 90 + r()*150;
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(h*.04, h*.05, h*.2, 6), trunkMat); t.position.y = h*.1; g.add(t);
+    for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(h*(.34 - k*.07), h*.42, 9), needle[k%2]); c.position.y = h*(.34 + k*.23); g.add(c); }
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(h*.07, h*.13, 9), snowMat); cap.position.y = h*.96; g.add(cap);
+    g.position.set(Math.sin(a)*d, 0, Math.cos(a)*d); scene.add(g); pines.push({g, a});
+  }
+  const man = new THREE.Group(); man.position.set(215, 0, 165); man.rotation.y = .5; scene.add(man);
+  const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); man.add(m); return m; };
+  part(new THREE.SphereGeometry(32,20,16), snowMat, 0, 28, 0); part(new THREE.SphereGeometry(23,20,16), snowMat, 0, 70, 0); part(new THREE.SphereGeometry(16,20,16), snowMat, 0, 103, 0);
+  part(new THREE.TorusGeometry(16,5,8,24), red, 0, 90, 0).rotation.x = Math.PI/2;
+  const coal = std(0x1b1b22); part(new THREE.CylinderGeometry(11,11,18,16), coal, 0, 124, 0); part(new THREE.CylinderGeometry(18,18,3,16), coal, 0, 115, 0);
+  for (const x of [-6,6]) part(new THREE.SphereGeometry(2.4,8,6), coal, x, 108, 14);
+  part(new THREE.ConeGeometry(3.5,18,8), std(0xe9842f), 0, 102, 22).rotation.x = Math.PI/2;
+  // birds circling the tree
+  const birds = [], wingGeo = new THREE.SphereGeometry(1, 10, 6); wingGeo.scale(8, 1.2, 15); wingGeo.translate(0, 0, 14);
+  for (let i = 0; i < 9; i++) {
+    const g = new THREE.Group(), body = std(i%2 ? 0xffffff : 0xc9482f, {emissive: i%2 ? 0x555a66 : 0x3a1008}), wm = std(i%2 ? 0xdde6f5 : 0x7a5340, {emissive: 0x222222});
+    const piece = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+    piece(new THREE.SphereGeometry(9,14,10), body, 0, 0, 0).scale.set(1.6, 1, 1);
+    piece(new THREE.SphereGeometry(6.5,12,10), body, 14, 5, 0);
+    piece(new THREE.ConeGeometry(2.4,7,8), std(0xf0c563), 22, 4, 0).rotation.z = -Math.PI/2;
+    piece(new THREE.BoxGeometry(13,2,9), wm, -18, 2, 0).rotation.z = -.25;
+    for (const z of [-4.5,4.5]) piece(new THREE.SphereGeometry(1.3,6,4), coal, 17, 7, z);
+    const wings = [-1,1].map(k => { const w = new THREE.Group(); w.scale.z = k; const m = new THREE.Mesh(wingGeo, wm); w.add(m); g.add(w); return m; });
+    g.scale.setScalar(1.25); scene.add(g);
+    birds.push({g, wings, R: 260 + r()*170, h: 170 + i*44 + r()*30, sp: (.22 + r()*.18) * (i%3 ? 1 : -1), ph: i*2.1});
+  }
+  add(new THREE.CylinderGeometry(17, 34, 290, 16), bark).position.y = 145;
+  const tube = (pts, rad) => add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(...pts), 20, rad, 8), bark);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; tube([V(0,40,0), V(Math.sin(a)*34,6,Math.cos(a)*34), V(Math.sin(a)*90,-3,Math.cos(a)*90)], 8); }
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 190 + i * 12; tube([V(0,y,0), V(Math.sin(a)*60,y+90,Math.cos(a)*60), V(Math.sin(a)*165,y+70+i*9,Math.cos(a)*165)], 7); }
+  // tán tầm gửi
+  const CY = 335, RX = 225, RY = 190, dummy = new THREE.Object3D();
+  const inside = (shell) => { const u = r()*2-1, a = r()*6.283, d = shell + r()*(1-shell), q = Math.sqrt(1-u*u); return V(Math.cos(a)*q*d*RX, CY + u*d*RY, Math.sin(a)*q*d*RX); };
+  const many = (geo, mat, n, set) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { set(i, dummy, m); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); } scene.add(m); return m; };
+  const leaf = new THREE.SphereGeometry(1, 8, 6); leaf.scale(8, 2.5, 19); leaf.translate(0, 0, 18);
+  const greens = [0x2f5a30, 0x41702f, 0x5c873a, 0x7a9e42].map(c => new THREE.Color(c));
+  let at;
+  many(leaf, std(0xffffff), 2400, (i, o, m) => {
+    if (i % 2 === 0) at = inside(.5);
+    o.position.copy(at); o.rotation.set((r()-.5)*1.4, r()*6.283, (r()-.5)); o.scale.setScalar(.8 + r()*.6); m.setColorAt(i, greens[Math.floor(r()*4)]);
+  });
+  many(new THREE.SphereGeometry(6, 10, 8), std(0xfbf8ec, {emissive: 0x6a6a5c}), 180, (i, o) => { if (i % 3 === 0) at = inside(.9); o.rotation.set(0,0,0); o.scale.setScalar(1); o.position.set(at.x + (i%3-1)*7, at.y - (i%3 === 1 ? 7 : 0), at.z); });
+  const bulbs = [0xffd36a, 0xff6b6b, 0x8fd3ff].map(c => new THREE.Color(c));
+  many(new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial(), 110, (i, o, m) => { o.position.copy(inside(.96)).sub(V(0,CY,0)).multiplyScalar(1.06).add(V(0,CY,0)); m.setColorAt(i, bulbs[i%3]); });
+  // nơ đỏ quanh tán và ngôi sao
+  const bow = (x, y, z, s) => {
+    const g = new THREE.Group(); g.position.set(x,y,z); g.scale.setScalar(s); g.lookAt(x*2, y, z*2); scene.add(g);
+    for (const k of [-1,1]) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(15, 6, 8, 20), red); loop.position.x = k*19; loop.scale.set(1.2,.75,.5); loop.rotation.z = k*.3;
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(9, 40, 2), red); tail.position.set(k*12, -22, 0); tail.rotation.z = k*.45;
+      g.add(loop, tail);
+    }
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(8, 10, 8), red));
+  };
+  bow(0, 172, 40, 1.1); for (let i = 0; i < 5; i++) { const a = i * 1.257 + .6; bow(Math.sin(a)*218, 370 + (i%2)*60, Math.cos(a)*218, .8); }
+  const shape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i/10*6.283 + 1.571, R = i%2 ? 16 : 40; shape[i ? 'lineTo' : 'moveTo'](Math.cos(a)*R, Math.sin(a)*R); }
+  const starGeo = new THREE.ExtrudeGeometry(shape, {depth: 8, bevelEnabled: false}); starGeo.translate(0,0,-4);
+  const star = add(starGeo, new THREE.MeshBasicMaterial({color: 0xffd96e})); star.position.y = CY + RY + 42;
+
+  // xoay, thu phóng
+  const cam = {theta: 0, phi: 1.47, zoom: 1}, goal = {...cam}, pts = new Map(), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let idle = 0, moved = 0, pinch = 0, items = [], R = 250, last = 0;
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = 0; idle = performance.now(); });
+  addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); idle = performance.now();
+    if (pts.size === 2) { const [a,b] = [...pts.values()], d = Math.hypot(a.x-b.x, a.y-b.y); if (pinch) goal.zoom = clamp(goal.zoom * pinch / d, .55, 1.6); pinch = d; return; }
+    stage.classList.add('drag'); goal.theta -= dx * .008; if (e.pointerType === 'mouse') goal.phi = clamp(goal.phi - dy * .005, .9, 1.55);
+  });
+  const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) stage.classList.remove('drag'); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); goal.zoom = clamp(goal.zoom * Math.exp(e.deltaY * .004), .55, 1.6); idle = performance.now(); }, {passive: false});
+
+  const place = els => {
+    const tiers = Math.min(3, Math.max(1, Math.ceil(els.length / 4))), per = Math.ceil(els.length / tiers);
+    R = Math.max(250, per * 58);
+    items = els.map((el, i) => {
+      const t = Math.floor(i / per), a = (i % per) / per * 6.283 + (t % 2) * Math.PI / per;
+      const it = {el, a, pos: V(Math.sin(a) * R, tiers === 1 ? CY : 450 - t * 250 / (tiers - 1), Math.cos(a) * R)};
+      el.tabIndex = 0;
+      const face = () => { goal.theta = a + Math.round((goal.theta - a) / 6.283) * 6.283; idle = performance.now(); };
+      el.addEventListener('click', () => { if (moved < 6) face(); });
+      el.addEventListener('focus', face);
+      return it;
+    });
+  };
+  const v = V(0,0,0);
+  let W = 0, H = 0;
+  const frame = now => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!mode3d) return;
+    if (stage.clientWidth !== W || stage.clientHeight !== H) { W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / Math.max(1, H); camera.updateProjectionMatrix(); }
+    if (!calm.matches && !pts.size && now - idle > 4000 && !document.querySelector('#dlg[open]') && !stage.matches(':focus-within')) goal.theta += dt * .12;
+    for (const k of ['theta','phi','zoom']) cam[k] += (goal[k] - cam[k]) * .12;
+    const tan = Math.tan(19 * Math.PI / 180), dist = (Math.max(330 / tan, 290 / (tan * camera.aspect)) + 60) * cam.zoom;
+    camera.position.set(dist * Math.sin(cam.phi) * Math.sin(cam.theta), 290 + dist * Math.cos(cam.phi), dist * Math.sin(cam.phi) * Math.cos(cam.theta));
+    camera.lookAt(0, 290, 0);
+    star.rotation.y = cam.theta;
+    scene.fog.near = dist + 150; scene.fog.far = dist + 1500;
+    for (const p of pines) p.g.visible = Math.cos(p.a - cam.theta) < .55;
+    const time = calm.matches ? 0 : now / 1000;
+    for (const b of birds) {
+      const a = time * b.sp + b.ph;
+      b.g.position.set(Math.sin(a)*b.R, b.h + Math.sin(time*1.3 + b.ph)*14, Math.cos(a)*b.R);
+      b.g.rotation.y = b.sp > 0 ? a : a + Math.PI;
+      for (const w of b.wings) w.rotation.x = calm.matches ? -.2 : Math.sin(time*11 + b.ph) * .8;
+    }
+    renderer.render(scene, camera);
+    const base = clamp(W / 900, .66, 1);
+    for (const it of items) {
+      v.copy(it.pos).project(camera);
+      const c = Math.cos(it.a - cam.theta), o = clamp((c - .05) * 2.2, 0, 1), sc = base * (.82 + .18 * Math.max(0, c));
+      const half = 90 * sc, x = clamp((v.x + 1) / 2 * W, half + 6, W - half - 6), y = (1 - v.y) / 2 * H, st = it.el.style;
+      st.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+      st.opacity = o.toFixed(2); st.pointerEvents = o > .4 ? 'auto' : 'none'; st.zIndex = Math.round(100 + c * 100);
+    }
+  };
+  requestAnimationFrame(frame);
+  return {place};
+}
+
+function drawTree(){
+  const m = $('main'), W = m.clientWidth, H = m.clientHeight, svg = $('#tree'), r = rnd(25);
+  if (!W) return;
+  const f = n => n.toFixed(1), cx = W / 2, base = H - 50;
+  const top = 36, bottom = H - 190, cy = (top + bottom) / 2, ry = (bottom - top) / 2, rx = Math.min(W / 2 - (W > 600 ? 46 : 6), 450);
+  let o = `<defs><radialGradient id="berry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d3a8"/></radialGradient>
+    <linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#3a2417"/><stop offset=".5" stop-color="#7a5234"/><stop offset="1" stop-color="#3a2417"/></linearGradient>
+    <path id="lf" d="M0 0C9-4 22-12 34-9C43-6 42 6 33 9C21 12 8 3 0 0Z"/></defs>`;
+  // thân và rễ
+  const tw = Math.min(46, W * .07), ty = cy;
+  o += `<path fill="url(#bark)" d="M${cx - tw * 2.4} ${base + 8}Q${cx - tw * .7} ${base - 8} ${cx - tw * .7} ${base - 80}L${cx - tw * .3} ${ty}H${cx + tw * .3}L${cx + tw * .7} ${base - 80}Q${cx + tw * .7} ${base - 8} ${cx + tw * 2.4} ${base + 8}Q${cx + tw} ${base - 2} ${cx + tw * .5} ${base + 14}Q${cx} ${base} ${cx - tw * .5} ${base + 14}Q${cx - tw} ${base - 2} ${cx - tw * 2.4} ${base + 8}Z"/>`;
+  // cành
+  for (const [dx, dy, y0] of [[-.72,.35,.75],[.72,.35,.75],[-.62,-.3,.35],[.62,-.3,.35],[0,-.8,.1],[-.35,-.65,.2],[.35,-.65,.2]]) {
+    const sy = cy + (bottom - cy) * y0, ex = cx + rx * dx, ey = cy + ry * dy;
+    o += `<path d="M${cx} ${f(sy)}Q${f(cx + (ex - cx) * .25)} ${f(ey + (sy - ey) * .15)} ${f(ex)} ${f(ey)}" stroke="#5c3c27" stroke-width="${f(tw * .34)}" fill="none" stroke-linecap="round"/>`;
+  }
+  // tán lá tầm gửi
+  const greens = ['#2f5230','#41682f','#58803a','#769a42','#93ad52'];
+  const leaves = (n, layer, spread) => {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * spread, lump = 1 + .07 * Math.sin(a * 9);
+      const x = cx + Math.cos(a) * d * rx * lump * .94, y = cy + Math.sin(a) * d * ry * lump * .97;
+      const g = greens[Math.min(4, layer + Math.floor(r() * 2) + (y < cy - ry * .4 ? 1 : 0))];
+      const rot = r() * 360, sc = .8 + r() * .7;
+      s += `<use href="#lf" fill="${g}" transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${sc.toFixed(2)})"/><use href="#lf" fill="${g}" transform="translate(${f(x)} ${f(y)}) rotate(${f(rot + 55)}) scale(${(sc * .9).toFixed(2)})"/>`;
+    }
+    return s;
+  };
+  const area = rx * ry, n = Math.min(1100, Math.round(area / 320));
+  o += leaves(n, 0, 1) + leaves(Math.round(n * .7), 1, .96) + leaves(Math.round(n * .35), 2, .9);
+  const spot = () => { const a = r() * 6.283, d = Math.sqrt(r()) * .95; return [cx + Math.cos(a) * d * rx * .94, cy + Math.sin(a) * d * ry * .96]; };
+  for (let i = 0; i < n / 14; i++) { const [x, y] = spot(); for (const [dx, dy] of [[-6,0],[6,0],[0,8]]) o += `<circle cx="${f(x + dx)}" cy="${f(y + dy)}" r="6" fill="url(#berry)"/>`; }
+  for (let i = 0; i < n / 16; i++) { const [x, y] = spot(), c = ['#ffd36a','#ff6b6b','#8fd3ff'][i % 3]; o += `<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="${c}" opacity=".25"/><circle class="lt" cx="${f(x)}" cy="${f(y)}" r="3.5" fill="${c}"/>`; }
+  // nơ đỏ và ngôi sao
+  const bow = (x, y, s) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})" fill="#c3202f" stroke="#f0c563" stroke-width="1.2"><path d="M-3 3L-18 34L-9 30L-5 38L3 6ZM3 3L18 34L9 30L5 38L-3 6ZM0 0C-12-20-40-18-33-2S-10 6 0 0ZM0 0C12-20 40-18 33-2S10 6 0 0Z"/><circle r="6"/></g>`;
+  o += bow(cx, bottom - 6, 1.3) + bow(cx - rx * .66, cy - ry * .5, .8) + bow(cx + rx * .66, cy - ry * .5, .8);
+  let star = ''; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 - 1.571, R = i % 2 ? 13 : 31; star += `${f(cx + Math.cos(a) * R)},${f(top + 6 + Math.sin(a) * R)} `; }
+  o += `<circle cx="${cx}" cy="${top + 6}" r="50" fill="#ffd36a" opacity=".18"/><polygon points="${star}" fill="#ffd96e" stroke="#fff3c4" stroke-width="2"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = o;
+}
+
+try { T = init3D(); } catch { T = null; }
+mode3d = !!T;
+const seg = document.querySelectorAll('.seg button');
+const setView = v => { mode3d = v === '3d' && !!T; seg.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '3d') === mode3d))); render(); };
+seg.forEach(b => b.onclick = () => setView(b.dataset.v));
+if (!T) { seg[0].disabled = true; seg.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'flat'))); }
+let width = 0, timer;
+new ResizeObserver(() => { if (Math.abs($('main').clientWidth - width) > 4) { width = $('main').clientWidth; clearTimeout(timer); timer = setTimeout(render, 60); } }).observe($('main'));
+render();
+document.fonts?.ready.then(drawTree);
+
+// flat view: snowy hills, pines and birds
+function drawBg(){
+  const svg = $('#bg'), W = innerWidth, H = innerHeight, r = rnd(11);
+  const pine = (x,y,h) => [0,1,2].map(k => `<path d="M${x - h*(.38 - k*.08)} ${y - k*h*.24}L${x} ${y - h*.5 - k*h*.25}L${x + h*(.38 - k*.08)} ${y - k*h*.24}Z" fill="${k%2 ? '#2a5450' : '#163a36'}"/>`).join('') + `<path d="M${x - h*.07} ${y - h*.9}L${x} ${y - h}L${x + h*.07} ${y - h*.9}Z" fill="#eef4fc"/>`;
+  let o = `<path d="M0 ${H-190}Q${W*.25} ${H-260} ${W*.55} ${H-175}T${W} ${H-215}V${H}H0Z" fill="#a9bfdd"/>`;
+  for (let i = 0; i < W / 55; i++) o += pine(i*55 + r()*40, H - 150 + r()*25, 40 + r()*50);
+  o += `<path d="M0 ${H-110}Q${W*.35} ${H-165} ${W*.65} ${H-105}T${W} ${H-135}V${H}H0Z" fill="#eef4fc"/>`;
+  o += pine(W*.04, H-40, 190) + pine(W*.11, H-25, 120) + pine(W*.93, H-35, 210) + pine(W*.86, H-20, 110);
+  for (let i = 0; i < 6; i++) {
+    const y = 90 + r()*H*.45, d = 18 + r()*14, c = i % 2 ? '#fff' : '#c3452f';
+    o += `<g class="fly" style="animation-duration:${d.toFixed(1)}s;animation-delay:-${(r()*d).toFixed(1)}s"><g transform="translate(0 ${y.toFixed(0)})"><path d="M-14 0L-22-5L-20 4Z" fill="#6b4a3a"/><ellipse rx="13" ry="7" fill="${c}"/><circle cx="11" cy="-4" r="5" fill="${c}"/><path d="M15-5L22-3L15-1Z" fill="#f0c563"/><circle cx="12" cy="-5" r="1.2" fill="#111"/><path class="wing" d="M-6-1Q-2-20 8-2Z" fill="${i % 2 ? '#d7e2f2' : '#6b4a3a'}"/></g></g>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = o;
+}
+addEventListener('resize', drawBg); drawBg();
+
+// tuyết rơi
+{
+  const cv = $('#snow'), x = cv.getContext('2d'), r = rnd(7), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const flakes = Array.from({length: 170}, () => ({x: r(), y: r(), s: .8 + r() ** 3 * 3.2, p: r() * 6}));
+  let W, H, on = true, last = 0;
+  const draw = (t, dt) => {
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (const f of flakes.slice(0, Math.round(W * H / 6000))) {
+      f.y = (f.y + dt * (14 + f.s * 14) / H) % 1; x.globalAlpha = .3 + f.s / 7;
+      x.beginPath(); x.arc(f.x * W + Math.sin(t * .0006 + f.p) * 18, f.y * (H + 10) - 5, f.s, 0, 6.3); x.fill();
+    }
+  };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); draw(0, 0); };
+  addEventListener('resize', size); size();
+  const tick = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; if (on && !calm.matches) draw(t, dt); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  $('#snowBtn').onclick = e => { on = !on; cv.hidden = !on; e.target.textContent = on ? 'Snow off' : 'Snow on'; e.target.setAttribute('aria-pressed', on); };
+}
+
+// treo thiệp
+const dlg = $('#dlg'), msg = $('#msg');
+$('#add').onclick = () => { msg.textContent = ''; dlg.showModal(); };
+$('#cancel').onclick = () => dlg.close();
+$('#form').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('#name').value.trim(), text = $('#text').value.trim(), btn = e.submitter;
+  if (!name || !text) { msg.textContent = 'Enter both your name and a wish.'; return; }
+  btn.disabled = true;
+  try {
+    if (db) await db.collection('wishes').add({name, text, at: Date.now(), by: me || ''});
+    else { local.push({name, text}); render(); }
+    $('#form').reset(); dlg.close();
+  } catch {
+    msg.textContent = 'Your card could not be hung. You may have view-only access, so send your wish to the tree owner.';
+  } finally { btn.disabled = false; }
+};
+
+(async () => {
+  try {
+    const user = await window.claude?.use('user');
+    if (user) { me = await user.id(); admin = await user.canEdit(); }
+    db = await window.claude?.use('db');
+    if (!db) return;
+    db.collection('wishes').orderBy('at').limit(300).onSnapshot(s => {
+      shared = s.docs.map(d => ({...d.data(), id: d.id})); render();
+    }, () => { $('#count').textContent = 'New wishes could not be loaded'; });
+  } catch { db = null; }
+})();
+</script>
+
+</body></html>

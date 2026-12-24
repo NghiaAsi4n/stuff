@@ -1,0 +1,962 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<!-- Sticker Pack by Cindy Ly · cindyly.design -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sticker Pack (Copy)</title>
+    <meta name="author" content="Cindy Ly" />
+    <link rel="artifact-thumbnail" href="thumb.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="app/board.css" />
+  </head>
+  <body>
+    <div class="sq-bg" aria-hidden="true">
+      <span
+        class="sq-blob"
+        style="
+          --cx: 18%;
+          --cy: 26%;
+          --w: 40vw;
+          --h: 22vw;
+          --c: #fcf1d8;
+          --d: 20.8s;
+          --d2: 29.4s;
+          --tx: 24vw;
+          --ty: 30vh;
+          --r: 16deg;
+          --dl: -2.9s;
+        "
+      ></span>
+      <span
+        class="sq-blob"
+        style="
+          --cx: 50%;
+          --cy: 20%;
+          --w: 36vw;
+          --h: 20vw;
+          --c: #fdf5e2;
+          --d: 24.6s;
+          --d2: 35.1s;
+          --tx: -20vw;
+          --ty: 34vh;
+          --r: -20deg;
+          --dl: -8.7s;
+        "
+      ></span>
+      <span
+        class="sq-blob"
+        style="
+          --cx: 82%;
+          --cy: 28%;
+          --w: 40vw;
+          --h: 21vw;
+          --c: #fcefcf;
+          --d: 22.6s;
+          --d2: 31.2s;
+          --tx: -26vw;
+          --ty: 28vh;
+          --r: 22deg;
+          --dl: -5.9s;
+        "
+      ></span>
+      <span
+        class="sq-blob"
+        style="
+          --cx: 20%;
+          --cy: 74%;
+          --w: 38vw;
+          --h: 21vw;
+          --c: #fdf3dc;
+          --d: 19s;
+          --d2: 27.4s;
+          --tx: 26vw;
+          --ty: -30vh;
+          --r: -18deg;
+          --dl: -11.7s;
+        "
+      ></span>
+      <span
+        class="sq-blob"
+        style="
+          --cx: 52%;
+          --cy: 80%;
+          --w: 42vw;
+          --h: 22vw;
+          --c: #fef9ed;
+          --d: 26.4s;
+          --d2: 38.9s;
+          --tx: 20vw;
+          --ty: -34vh;
+          --r: 14deg;
+          --dl: -7.3s;
+        "
+      ></span>
+      <span
+        class="sq-blob"
+        style="
+          --cx: 80%;
+          --cy: 72%;
+          --w: 36vw;
+          --h: 20vw;
+          --c: #fcf2d6;
+          --d: 21.8s;
+          --d2: 32s;
+          --tx: -24vw;
+          --ty: -28vh;
+          --r: -24deg;
+          --dl: -14.6s;
+        "
+      ></span>
+    </div>
+    <div class="sq-grain" aria-hidden="true"></div>
+    <main class="app">
+      <header class="sq-head">
+        <h1 class="sq-head-title" id="sq-head-title">my sticker pack</h1>
+        <div class="sq-head-row">
+          <p class="sq-head-sub">pick a sticker and make your own holiday scene</p>
+        </div>
+      </header>
+      <section
+        class="sq-board"
+        id="sq-board"
+        aria-label="Sticker board"
+        data-default="[{&#34;key&#34;:&#34;flower&#34;,&#34;fx&#34;:0.7,&#34;fy&#34;:0.17,&#34;rot&#34;:12,&#34;dk&#34;:{&#34;at&#34;:&#34;field&#34;,&#34;x&#34;:0.34,&#34;y&#34;:0.36},&#34;m&#34;:{&#34;at&#34;:&#34;field&#34;,&#34;x&#34;:0.3,&#34;y&#34;:0.38},&#34;src&#34;:&#34;assets/stickers/flower.png&#34;,&#34;tall&#34;:false},{&#34;key&#34;:&#34;mushroom&#34;,&#34;fx&#34;:0.891,&#34;fy&#34;:0.94,&#34;rot&#34;:-8,&#34;dk&#34;:{&#34;at&#34;:&#34;field&#34;,&#34;x&#34;:0.64,&#34;y&#34;:0.6},&#34;m&#34;:{&#34;at&#34;:&#34;field&#34;,&#34;x&#34;:0.66,&#34;y&#34;:0.62},&#34;src&#34;:&#34;assets/stickers/mushroom.png&#34;,&#34;tall&#34;:false}]"
+      >
+        <div class="sq-board-grid" id="sq-board-grid">
+          <div class="sq-board-desk">
+            <div class="sq-board-sheet" id="sq-board-sheet">
+              <div class="sq-board-sheet-grid">
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="tree"
+                  data-src="assets/stickers/tree.png"
+                  aria-label="christmas tree sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/tree.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/tree.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/tree.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="snowman"
+                  data-src="assets/stickers/snowman.png"
+                  aria-label="snowman sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/snowman.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/snowman.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/snowman.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="santahat"
+                  data-src="assets/stickers/santahat.png"
+                  aria-label="santa hat sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/santahat.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/santahat.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/santahat.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="gingerbread"
+                  data-src="assets/stickers/gingerbread.png"
+                  aria-label="gingerbread man sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/gingerbread.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/gingerbread.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/gingerbread.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="phaohoa"
+                  data-src="assets/stickers/phaohoa.png"
+                  aria-label="fireworks sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/phaohoa.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/phaohoa.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/phaohoa.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="banhchung"
+                  data-src="assets/stickers/banhchung.png"
+                  aria-label="banh chung sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/banhchung.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/banhchung.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/banhchung.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="mai"
+                  data-src="assets/stickers/mai.png"
+                  aria-label="apricot blossom sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/mai.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/mai.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/mai.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="dao"
+                  data-src="assets/stickers/dao.png"
+                  aria-label="peach blossom sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/dao.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/dao.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/dao.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="lixi"
+                  data-src="assets/stickers/lixi.png"
+                  aria-label="lucky money envelope sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/lixi.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/lixi.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/lixi.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="pho"
+                  data-src="assets/stickers/pho.png"
+                  aria-label="pho sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/pho.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/pho.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/pho.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="banhmi"
+                  data-src="assets/stickers/banhmi.png"
+                  aria-label="banh mi sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/banhmi.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/banhmi.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/banhmi.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="cafe"
+                  data-src="assets/stickers/cafe.png"
+                  aria-label="vietnamese iced milk coffee sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/cafe.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/cafe.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/cafe.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="flower"
+                  data-src="assets/stickers/flower.png"
+                  aria-label="flower sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/flower.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/flower.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/flower.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="croissant"
+                  data-src="assets/stickers/croissant.png"
+                  aria-label="croissant sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/croissant.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/croissant.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/croissant.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="mushroom"
+                  data-src="assets/stickers/mushroom.png"
+                  aria-label="mushroom sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/mushroom.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/mushroom.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/mushroom.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice is-tall"
+                  data-key="rocket"
+                  data-src="assets/stickers/rocket.png"
+                  aria-label="rocket sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/rocket.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/rocket.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/rocket.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="planet"
+                  data-src="assets/stickers/planet.png"
+                  aria-label="planet sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/planet.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/planet.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/planet.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="gift"
+                  data-src="assets/stickers/gift.png"
+                  aria-label="gift box sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/gift.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/gift.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/gift.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="denlong"
+                  data-src="assets/stickers/denlong.png"
+                  aria-label="lantern sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/denlong.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/denlong.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/denlong.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="sq-board-choice"
+                  data-key="goicuon"
+                  data-src="assets/stickers/goicuon.png"
+                  aria-label="spring rolls sticker"
+                >
+                  <span class="sq-peel" aria-hidden="true">
+                    <img
+                      class="sq-peel-depression"
+                      src="assets/stickers/goicuon.png"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="sq-peel-front">
+                      <img
+                        class="sq-peel-front-img"
+                        src="assets/stickers/goicuon.png"
+                        alt=""
+                        draggable="false"
+                      />
+                    </span>
+                    <span class="sq-peel-flap-shade">
+                      <span class="sq-peel-flap">
+                        <span class="sq-peel-flap-lift">
+                          <img
+                            class="sq-peel-back"
+                            src="assets/stickers/goicuon.png"
+                            alt=""
+                            draggable="false"
+                          />
+                          <span class="sq-peel-fold"></span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="sq-board-field" aria-hidden="true"></div>
+            <button type="button" class="sq-board-reset" id="sq-board-reset">↺ reset</button>
+          </div>
+        </div>
+        <div class="sq-board-area" id="sq-board-area"></div>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+          <filter
+            id="sticker-outline"
+            color-interpolation-filters="sRGB"
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+          >
+            <feMorphology operator="dilate" radius="3" in="SourceAlpha" result="pre"></feMorphology>
+            <feGaussianBlur in="pre" stdDeviation="1.43" result="blur-white"></feGaussianBlur>
+            <feComponentTransfer in="blur-white" result="dilated-white">
+              <feFuncA type="linear" slope="9.55" intercept="-0.27"></feFuncA>
+            </feComponentTransfer>
+            <feGaussianBlur in="pre" stdDeviation="2.14" result="blur-grey"></feGaussianBlur>
+            <feComponentTransfer in="blur-grey" result="dilated-grey">
+              <feFuncA type="linear" slope="14.3" intercept="-0.656"></feFuncA>
+            </feComponentTransfer>
+            <feComposite
+              in="dilated-white"
+              in2="SourceAlpha"
+              operator="out"
+              result="white-ring"
+            ></feComposite>
+            <feComposite
+              in="dilated-grey"
+              in2="dilated-white"
+              operator="out"
+              result="grey-ring"
+            ></feComposite>
+            <feFlood flood-color="#ffffff" result="white-color"></feFlood>
+            <feComposite
+              in="white-color"
+              in2="white-ring"
+              operator="in"
+              result="white-fill"
+            ></feComposite>
+            <feFlood flood-color="#e4e1de" flood-opacity="0.9" result="grey-color"></feFlood>
+            <feComposite
+              in="grey-color"
+              in2="grey-ring"
+              operator="in"
+              result="grey-fill"
+            ></feComposite>
+            <feMerge>
+              <feMergeNode in="grey-fill"></feMergeNode>
+              <feMergeNode in="white-fill"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+          <filter
+            id="sticker-hairline"
+            color-interpolation-filters="sRGB"
+            x="-25%"
+            y="-25%"
+            width="150%"
+            height="150%"
+          >
+            <feMorphology
+              operator="erode"
+              radius="0.5"
+              in="SourceAlpha"
+              result="inner"
+            ></feMorphology>
+            <feComposite in="SourceAlpha" in2="inner" operator="out" result="rim"></feComposite>
+            <feFlood flood-color="#b9b4ae" flood-opacity="0.85" result="rim-color"></feFlood>
+            <feComposite in="rim-color" in2="rim" operator="in" result="rim-fill"></feComposite>
+            <feMerge>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+              <feMergeNode in="rim-fill"></feMergeNode>
+            </feMerge>
+          </filter>
+        </svg>
+      </section>
+      <script type="module" src="app/board.js"></script>
+      <script src="app/title-pixel.js"></script>
+      <script type="module" src="app/sound-toggle.js"></script>
+    </main>
+  </body>
+</html>
+
+</body></html>
