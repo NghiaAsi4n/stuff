@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meridian Magazine</title>
+<meta name="claude:search" content="A demo vintage magazine in 3D with curling pages, in English. Readers drag or click to turn pages with stories on the economy, AI, space, science, fashion, cinema and the world. It has retro poster art.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@900&display=swap">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#160c06;color:#f0e4c8;font:15px 'Old Standard TT',Georgia,serif;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;touch-action:none;cursor:grab;overflow:auto}
+canvas{display:block}
+nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:10px}
+button{font:inherit;color:inherit;background:none;border:1px solid #f0e4c866;padding:6px 14px;cursor:pointer}
+button:hover{background:#f0e4c822}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<nav><button id="prev">Previous</button><span id="num">Loading</span><button id="next">Next</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const W=1240,H=1754,INK='#211b16',RED='#a8321f',TEAL='#1f5c63',GOLD='#d59b2d',CREAM='#efe3c6';
+const S=[
+['The Economy','Markets Keep a Wary Calm','Shoppers count their coins while builders count their orders',0,[
+'The season has opened in a mood of careful arithmetic. Merchants report that customers still come through the door, but they linger longer over the price ticket and ask how many winters a thing will last.',
+'Repair shops are enjoying the change. Cobblers, clock menders and radio tinkers describe full benches, as households decide that an old friend with a new part beats a stranger in a box.',
+'Factory owners watch two figures above all others: the price of power and the price of freight. When either climbs, the cost travels quietly down the line until it reaches the kitchen table.',
+'Our advice to the prudent reader is unglamorous. Keep a cushion for a lean month, read the terms before signing, and distrust any fortune that must be seized before supper.'],'Spend on what lasts; save for what surprises.'],
+['Artificial Intelligence','The Machine at the Next Desk','Clerks, coders and scholars learn to share their work',1,[
+'Not long ago a thinking machine belonged to the pulp novel. Today an artificial assistant drafts the letter, checks the sum and digests the long report before the coffee has cooled.',
+'Offices that once feared the newcomer now argue about how best to direct it. The knack lies in stating the purpose, supplying the facts and saying what a good answer would look like.',
+'The machine is quick, yet it can be confidently mistaken. Wise employers keep a human hand on every weighty decision and ask that sources be checked like any other witness.',
+'What becomes of the hours saved? That question belongs to people, not engines. Some firms fill them with more paper; the clever ones give them to craft, care and conversation.'],'A good question remains a human art.'],
+['The Heavens','Eyes Turn Again to the Moon','Engineers rehearse for longer stays beyond Earth',2,[
+'The Moon, long admired from porches and fire escapes, is once more a destination. Space agencies and private builders are preparing craft meant not merely to visit, but to return again and again.',
+'The southern pole draws particular interest. Some craters there never see the Sun, and in their cold floors water ice can survive. Water means drink, breathable air and even rocket fuel.',
+'Living there will ask for patience. Dust clings to every seam, the night lasts about two weeks, and a forgotten spanner cannot be fetched from the corner shop.',
+'For the evening watcher no ticket is needed. Binoculars reveal the great dark plains and ragged crater rims, best seen along the line where lunar day meets night.'],'The old lantern is becoming a harbour.'],
+['Science','Secrets in a Single Cell','Patient work at the bench yields careful hope',3,[
+'Within a speck too small to see lies a library of instructions. Biologists can now correct certain lines of that library with a precision their teachers scarcely imagined.',
+'Gene editing has already produced approved treatment for some inherited blood disorders. For many other ailments the work remains at the stage of trial, measurement and repeated trial.',
+'Cost is the next mountain. A remedy that only a few can buy is a victory half won, and laboratories are seeking simpler ways to prepare and deliver such medicines.',
+'Try a little science at home: stand a celery stalk in coloured water overnight. By morning the hidden pipes of the plant will have signed their names in ink.'],'Haste is a poor physician.'],
+['Fashion','The Long Coat Returns','Tailors praise wool, patience and a generous hem',4,[
+'Along the boulevard the silhouette has grown long again. Coats brush the ankle, shoulders stand square and the belt is tied rather than buckled, with a certain careless confidence.',
+'The palette is borrowed from the pantry and the forest: oxblood, moss, oatmeal and tobacco. A single bright scarf is permitted to do all the shouting.',
+'Mending is worn proudly. A visible patch, neatly stitched, now passes for a mark of character, and grandmother’s buttons have found their way onto new collars.',
+'The tailor’s counsel is brief. Try the sleeve with your arms bent, sit down before you buy, and choose the cloth you will still enjoy touching ten years hence.'],'Buy less, fit it well, brush it often.'],
+['Cinema','Lights Down, Curtain Up','Audiences rediscover the pleasure of the big screen',5,[
+'There is a particular hush when the lamps fade and a hundred strangers agree to dream together. No parlour screen has yet managed to sell it by the yard.',
+'Revival houses report warm queues for old favourites, while young directors borrow old tools: built sets, painted skies and long takes that trust the actor’s face.',
+'Sound deserves its share of praise. A footstep behind your shoulder or a distant train can frighten and delight more thoroughly than any spectacle.',
+'This week’s imaginary programme offers The Lantern Keeper, a mystery in two reels, and Orbit of June, a romance conducted between two weather satellites.'],'Every ticket buys two hours elsewhere.'],
+['The World','Small Ports, Wide Horizons','Cities look to water, shade and the humble train',6,[
+'Across the globe, town planners are relearning old lessons. A row of trees cools a street, a wetland drinks a flood and a dependable tram can do the work of a thousand motorcars.',
+'Coastal cities study higher walls and restored mangroves together. Neither is a cure alone, but roots and engineering make sturdier partners than either expected.',
+'The night market remains the world’s cheerful parliament, where noodles, gossip and spare parts change hands beneath strings of electric bulbs.',
+'Travellers, take note: learn three words of the local tongue, begin with thank you, and you will find that most doors open a little wider.'],'The future is built one street at a time.']];
+
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle=CREAM;g.fillRect(0,0,W,H);return[c,g]};
+const F=(g,s,px,fam='Old Standard TT',st='')=>g.font=`${st} ${px}px '${fam}', Georgia, serif`;
+function wrap(g,t,max){const out=[];let l='';for(const w of t.split(' ')){const n=l?l+' '+w:w;if(g.measureText(n).width>max&&l){out.push(l);l=w}else l=n}out.push(l);return out}
+function lines(g,t,x,y,max,lh){for(const l of wrap(g,t,max)){g.fillText(l,x,y);y+=lh}return y}
+
+/* retro poster art */
+/* photographic plates rendered by fragment shaders; the flat poster stays underneath as a fallback */
+const GLSL=`precision highp float;uniform vec2 R;
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+#if K==0||K==1||K==3||K==4
+float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float cyl(vec3 p,float r,float h){vec2 d=abs(vec2(length(p.xz),p.y))-vec2(r,h);return min(max(d.x,d.y),0.)+length(max(d,0.));}
+vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
+vec2 map(vec3 p){
+vec2 s=vec2(p.y,0.);
+#if K==0
+for(int i=0;i<5;i++){float f=float(i),n=3.+f*2.+step(3.5,f);float id=clamp(floor(p.y/.1),0.,n-1.);
+vec3 q=p-vec3((f-2.)*.64+(hs(vec2(id,f))-.5)*.05,(id+.5)*.1,(hs(vec2(f,id))-.5)*.05+sin(f*2.)*.2);
+s=U(s,vec2(cyl(q,.27,.038)-.008,1.));}
+#elif K==1
+s=U(s,vec2(box(p-vec3(0,.12,0),vec3(.75,.1,.75),.04),2.));
+s=U(s,vec2(box(p-vec3(0,.25,0),vec3(.46,.05,.46),.02),1.));
+vec3 q=vec3(abs(p.x),p.y,abs(p.z));if(q.z>q.x)q.xz=q.zx;
+q.z-=.18*clamp(floor(q.z/.18+.5),0.,3.);
+s=U(s,vec2(box(q-vec3(.87,.07,0),vec3(.14,.025,.04),.01),1.));
+s=U(s,vec2(length(p-vec3(0,.55,0))-.23,3.));
+#elif K==3
+vec3 c=p-vec3(0,1.,0);
+s=U(s,vec2(max(abs(length(c)-.95)-.05,c.z-.05*sin(c.x*9.)),2.));
+s=U(s,vec2(length(c-vec3(-.18,.05,-.1))-.38+.02*sin(c.x*25.)*sin(c.y*25.),3.));
+for(int i=0;i<7;i++){float f=float(i)*.9+.3;vec3 q=c-vec3(cos(f)*.65,sin(f)*.65,-.12);q.x+=.08*sin(q.y*18.);s=U(s,vec2((length(q/vec3(.17,.09,.09))-1.)*.08,4.));}
+#else
+float t=clamp((p.y-.25)/1.25,0.,1.);float r=mix(.52,.27,t)+.08*smoothstep(.7,1.,t)+.025*sin(atan(p.x,p.z)*11.)*(1.-t);
+float coat=max(length(p.xz*vec2(1.,1.6))-r,abs(p.y-.88)-.63)*.6;
+coat=min(coat,box(p-vec3(0,1.45,0),vec3(.43,.1,.17),.1));
+vec3 a=p-vec3(0,1.05,0);a.x=abs(a.x)-.46+a.y*.12;coat=min(coat,box(a,vec3(.09,.45,.1),.09));
+s=U(s,vec2(coat,2.));
+s=U(s,vec2(cyl(p-vec3(0,1.65,0),.09,.12),4.));
+s=U(s,vec2(length(p-vec3(0,1.82,0))-.08,1.));
+s=U(s,vec2(cyl(p-vec3(0,.86,0),.34,.04),4.));
+s=U(s,vec2(min(cyl(p-vec3(0,.15,0),.035,.15),cyl(p,.3,.04)),4.));
+#endif
+return s;}
+vec3 nor(vec3 p){vec2 e=vec2(.002,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
+float shadow(vec3 o,vec3 l){float r=1.,t=.03;for(int i=0;i<36;i++){float h=map(o+l*t).x;r=min(r,10.*h/t);t+=clamp(h,.02,.2);if(h<.001||t>4.)break;}return clamp(r,0.,1.);}
+vec3 draw(vec2 u){
+#if K==0
+vec3 ro=vec3(1.,1.8,3.6),ta=vec3(0,.45,0),bg=vec3(.09,.16,.17);
+#elif K==1
+vec3 ro=vec3(1.5,2.1,2.3),ta=vec3(0,.2,0),bg=vec3(.03,.05,.09);
+#elif K==3
+vec3 ro=vec3(.5,1.3,3.4),ta=vec3(0,1.,0),bg=vec3(.03,.11,.13);
+#else
+vec3 ro=vec3(1.,1.4,3.8),ta=vec3(0,.98,0),bg=vec3(.34,.13,.09);
+#endif
+vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),d=normalize(f*1.6+u.x*r+u.y*cross(r,f));
+vec3 back=bg*(1.5-1.4*length(u-vec2(-.2,.15)));back=max(back,bg*.25);
+float t=0.,glow=0.,m=-1.;
+for(int i=0;i<140;i++){vec2 h=map(ro+d*t);
+#if K==1
+glow+=.004/(.03+abs(length(ro+d*t-vec3(0,.55,0))-.23));
+#endif
+if(h.x<.001){m=h.y;break;}t+=h.x*.8;if(t>12.)break;}
+vec3 col=back;
+if(m>-.5){vec3 p=ro+d*t,n=nor(p),l=normalize(vec3(-.6,.8,.5)),b=bg*2.;float sp=.2,pw=16.;
+#if K==0
+if(m>.5){b=vec3(.82,.57,.2)*(.85+.3*ns(p.xz*40.));sp=1.3;pw=40.;if(abs(n.y)<.5)b*=.75+.25*step(.5,fract(atan(n.z,n.x)*14.));else b*=.8+.2*step(.02,abs(fract(length(p.xz)*9.)-.5));}
+#elif K==1
+if(m<.5){vec2 g=abs(fract(p.xz*5.)-.5);float w=step(min(g.x,g.y),.04)*step(.55,hs(floor(p.xz*5.)));b=vec3(.02,.09,.11)+w*vec3(.1,.7,.8)*(1.-smoothstep(.8,3.,length(p.xz)));}
+else if(m<1.5){b=vec3(.75,.6,.3);sp=1.;pw=30.;}else if(m<2.5){b=vec3(.09,.1,.12);sp=.6;pw=50.;}else b=vec3(.5,1.3,1.5);
+#elif K==3
+if(m>3.5){b=vec3(.9,.45,.2);sp=.5;}else if(m>2.5){b=vec3(.55,.16,.42)*(.6+.8*fbm(p.xy*14.));sp=.5;}else if(m>1.5){b=vec3(.22,.62,.55)*(.75+.5*fbm(p.xy*9.));sp=.7;pw=30.;}
+#else
+if(m>1.5&&m<2.5){vec2 w=vec2(atan(p.x,p.z)*11.,p.y*34.);float hb=step(.5,fract(w.y+abs(fract(w.x)-.5)*2.));b=mix(vec3(.19,.14,.1),vec3(.43,.33,.22),hb)*(.8+.4*ns(w*9.));sp=.08;
+if(p.z>0.&&abs(p.x)<(p.y-1.)*.34&&p.y<1.55)b*=abs(p.x)<(p.y-1.15)*.2?2.2:.55;
+if(p.z>0.&&length(vec2(p.x-.07,mod(p.y,.17)-.08))<.022&&p.y<1.&&p.y>.45){b=vec3(.8,.6,.25);sp=1.;}}
+else if(m>3.5){b=vec3(.12,.07,.05);sp=.8;pw=40.;}else if(m>.5){b=vec3(.8,.58,.25);sp=1.;}
+#endif
+float ao=clamp(map(p+n*.15).x/.15,.25,1.),sh=shadow(p+n*.01,l),dif=max(dot(n,l),0.)*sh;
+col=b*(vec3(.28,.33,.42)*(.6+.4*n.y)*ao+vec3(1.25,1.08,.85)*dif)+sp*pow(max(dot(reflect(d,n),l),0.),pw)*sh*vec3(1,.9,.7)+pow(1.-max(dot(n,-d),0.),4.)*.3*ao*vec3(.5,.7,.9);
+#if K==1
+if(m>2.5)col=b;
+#endif
+col=mix(col,back,smoothstep(4.5,9.,t));}
+#if K==1
+col+=glow*vec3(.1,.55,.7)*.5;
+#endif
+return col;}
+#elif K==2
+float hgt(vec3 p){float h=fbm(p.xy*5.+p.z*3.)*.25;float sc=2.5;for(int o=0;o<4;o++){vec3 q=p*sc,i=floor(q),c=fract(q)-.5;float rnd=hs(i.xy+i.z*17.);float x=length(c)/(.15+.3*rnd);if(rnd>.45)h+=(smoothstep(.6,1.,x)*(1.-smoothstep(1.,1.5,x))*.6-(1.-smoothstep(.0,1.,x))*.5)/sc;sc*=2.1;}return h;}
+vec3 draw(vec2 u){vec3 col=vec3(.008,.012,.03)+vec3(.05,.07,.14)*pow(fbm(u*2.5+3.),3.)*2.;
+vec2 g=floor(u*260.);col+=step(.994,hs(g))*hs(g+3.)*vec3(1,.95,.85);
+vec2 q=(u-vec2(.2,-.03))/.42;float r=length(q);
+if(r<1.){vec3 n=vec3(q,sqrt(1.-r*r)),t=normalize(cross(vec3(0,1,0),n)),b=cross(n,t);float e=.006,h=hgt(n);
+vec3 nn=normalize(n-t*(hgt(n+t*e)-h)/e*.35-b*(hgt(n+b*e)-h)/e*.35);
+float alb=.62-.3*smoothstep(.45,.65,fbm(n.xy*2.2+n.z+4.))+.12*fbm(n.xy*24.);
+float dif=max(dot(nn,normalize(vec3(-.75,.35,.55))),0.)*smoothstep(-.1,.35,dot(n,normalize(vec3(-.75,.35,.55))));
+vec3 m=alb*(dif*vec3(1.5,1.42,1.28)+vec3(.02,.03,.06));col=mix(col,m,smoothstep(1.,.992,r));}
+return col+vec3(.1,.13,.2)*exp(-abs(r-1.)*30.)*step(1.,r);}
+#elif K==5
+vec3 draw(vec2 u){vec3 col=vec3(.025,.015,.02);
+vec2 s=abs(u-vec2(0,.06));
+if(s.x<.52&&s.y<.27){float sk=fbm(u*vec2(3,7));col=mix(vec3(.85,.82,.74),vec3(.45,.5,.55),u.y+sk*.5);if(u.y<-.06+.09*fbm(u*vec2(4,1)))col=vec3(.14,.14,.15);col=mix(col,vec3(.95),1.-smoothstep(.05,.06,length(u-vec2(.22,.17))));if(length((u-vec2(-.15,-.06))/vec2(.025,.11))<1.||length(u-vec2(-.15,.07))<.027)col=vec3(.05);}
+col+=vec3(.5,.45,.35)*exp(-max(length(max(s-vec2(.52,.27),0.)),0.)*14.)*step(.001,length(max(s-vec2(.52,.27),0.)))*.35;
+float ed=.62+.05*sin(u.y*3.);
+if(abs(u.x)>ed||u.y>.4){float a=u.y>.4?u.x*38.:u.x*55.+sin(u.y*5.)*1.5;float fold=.5+.5*sin(a);col=vec3(.5,.03,.05)*(.1+.9*pow(fold,1.8))*(.55+.6*exp(-abs(u.y+.1)*2.))+pow(fold,12.)*.12;}
+vec2 b=u-vec2(0,.5);float cone=exp(-pow(b.x/(.05-b.y*.6),2.)*2.);col+=cone*vec3(1,.92,.75)*(.1+.18*fbm(vec2(b.x/(.1-b.y)*9.,b.y*3.)))*smoothstep(-.9,0.,b.y);
+for(int i=0;i<2;i++){float f=float(i),w=.14+f*.05,x=mod(u.x+f*.07,w)-w*.5,y=u.y+.29+f*.14;float seat=min(length(vec2(x,max(y,0.)*1.3))-w*.42,max(abs(x)-w*.44,y+.02));float a=1.-smoothstep(0.,.006,seat);col=mix(col,vec3(.07,.012,.02)*(1.-f*.5)+vec3(.35,.2,.15)*exp(-abs(seat)*120.)*step(0.,y),a);}
+return col;}
+#else
+vec3 sky(vec2 u){float y=u.y+.08;vec3 c=mix(vec3(1.,.55,.22),vec3(.55,.25,.35),smoothstep(0.,.25,y));c=mix(c,vec3(.08,.13,.28),smoothstep(.2,.6,y));
+float cl=smoothstep(.45,.8,fbm(vec2(u.x*2.5,u.y*9.)));c=mix(c,vec3(1.,.5,.35)*(1.-y),cl*.7);
+float d=length(u-vec2(.18,.04));c+=vec3(1.,.6,.25)*exp(-d*7.)*.6;c=mix(c,vec3(1.,.93,.7),1.-smoothstep(.075,.08,d));
+for(int i=0;i<2;i++){float f=float(i),sc=14.+f*9.,id=floor(u.x*sc+f*3.),h=-.08+(.05+.2*hs(vec2(id,f)))*(1.-.5*f)*(.4+smoothstep(.0,.5,abs(u.x-.18)));
+if(u.y<h){c=mix(vec3(.16,.07,.14),vec3(.05,.025,.06),f);vec2 w=vec2(u.x*sc*5.,u.y*75.);if(hs(floor(w)+f)>.82&&abs(fract(w.x)-.5)<.25&&abs(fract(w.y)-.5)<.25&&u.y<h-.015)c=vec3(1.,.75,.35);}}
+return c;}
+vec3 draw(vec2 u){if(u.y>-.08)return sky(u);float d=-.08-u.y;
+float w=(fbm(vec2(u.x*8.,d*90./(.3+d)))-.5)*(.02+d*.18);
+vec3 c=sky(vec2(u.x+w,-.08+d+w*1.5))*vec3(.6,.55,.65);
+c+=vec3(1.,.65,.3)*exp(-abs(u.x-.18+w*2.)*18.)*step(.55,ns(vec2(u.x*40.,d*160.)))*.6;
+float boat=max(abs(u.y+.22)-.018,abs(u.x+.3)-.1+(-.22-u.y)*1.5);boat=min(boat,max(abs(u.x+.3)-.004,abs(u.y+.14)-.07));
+return mix(vec3(.04,.02,.04),c,smoothstep(0.,.004,boat));}
+#endif
+void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.y;vec3 c=draw(u);
+c=pow(max(c,0.),vec3(.9));c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.08,1.,.86),.18);
+c*=1.-.3*dot(u*.8,u*.8);c+=(hs(gl_FragCoord.xy)-.5)*.055;gl_FragColor=vec4(c,1.);}`;
+let lab;
+function art(g,k,x,y,w,h){poster(g,k,x,y,w,h);
+try{if(!lab){lab={r:new THREE.WebGLRenderer({alpha:true}),s:new THREE.Scene(),c:new THREE.Camera()};lab.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2));lab.q.frustumCulled=false;lab.s.add(lab.q)}
+const W2=Math.round(w*1.4),H2=Math.round(h*1.4);lab.r.setSize(W2,H2,false);
+lab.q.material=new THREE.ShaderMaterial({defines:{K:k},uniforms:{R:{value:new THREE.Vector2(W2,H2)}},vertexShader:'void main(){gl_Position=vec4(position,1.);}',fragmentShader:GLSL});
+lab.r.render(lab.s,lab.c);g.drawImage(lab.r.domElement,x,y,w,h);g.lineWidth=5;g.strokeStyle=INK;g.strokeRect(x,y,w,h)}catch(e){console.warn(e)}}
+function poster(g,k,x,y,w,h){
+g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);
+const C=(a,b,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(a,b,r,0,7);g.fill()},R=(a,b,c,d,f)=>{g.fillStyle=f;g.fillRect(a,b,c,d)};
+const P=(f,...p)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i]*w,p[i+1]*h);g.fill()};
+R(0,0,w,h,[GOLD,TEAL,'#1b2740',TEAL,RED,'#241c2e',GOLD][k]);
+for(let i=0;i<24;i+=2){g.fillStyle='#fff1';g.beginPath();g.moveTo(w/2,h/2);g.arc(w/2,h/2,w,i*Math.PI/12,(i+1)*Math.PI/12);g.fill()}
+if(k==0){for(let i=0;i<7;i++)R(w*(.08+i*.125),h*(.82-i*.09),w*.09,h,i%2?RED:INK);P(CREAM,.06,.62,.4,.35,.55,.44,.86,.1,.83,.08,.93,.07,.92,.24,.89,.18,.56,.54,.41,.45,.09,.68)}
+if(k==1){R(w*.3,h*.16,w*.4,h*.68,CREAM);for(let i=0;i<6;i++){const q=h*(.22+i*.11);R(w*.17,q,w*.13,9,CREAM);R(w*.7,q,w*.13,9,CREAM);C(w*.17,q+4,14,GOLD);C(w*.83,q+4,14,GOLD)}C(w/2,h/2,h*.23,INK);C(w/2,h/2,h*.17,RED);C(w/2,h/2,h*.07,GOLD);C(w*.53,h*.46,h*.025,CREAM)}
+if(k==2){for(let i=0;i<150;i++)C(i*197%w,i*113%h,i%4+1,CREAM);C(w*.68,h*.55,h*.34,CREAM);[[.62,.45,.07],[.74,.66,.05],[.66,.72,.03]].forEach(a=>C(w*a[0],h*a[1],h*a[2],'#cbbd9c'));P(RED,.18,.62,.3,.2,.34,.28,.26,.7);P(CREAM,.2,.6,.29,.26,.32,.3,.25,.65);P(GOLD,.18,.64,.25,.7,.1,.93)}
+if(k==3){C(w/2,h/2,h*.42,CREAM);C(w/2,h/2,h*.38,'#9fc0a8');C(w*.46,h*.47,h*.15,RED);C(w*.44,h*.44,h*.05,GOLD);for(let i=0;i<14;i++){g.save();g.translate(w/2+Math.cos(i*2.4)*h*.27,h/2+Math.sin(i*2.4)*h*.27);g.rotate(i);R(-28,-10,56,20,i%2?TEAL:INK);g.restore()}}
+if(k==4){C(w*.5,h*.45,h*.4,GOLD);C(w*.5,h*.24,h*.09,CREAM);P(INK,.44,.33,.56,.33,.66,1,.34,1);P(CREAM,.47,.33,.5,.55,.53,.33);R(w*.42,h*.62,w*.16,18,GOLD);P(INK,.45,.17,.55,.17,.6,.23,.4,.23);P(TEAL,.47,.34,.53,.34,.66,.7,.6,.72)}
+if(k==5){P('#f6e7a8',.3,.42,1,.05,1,.85);R(w*.08,h*.38,w*.25,h*.28,CREAM);C(w*.13,h*.27,h*.12,CREAM);C(w*.25,h*.27,h*.12,CREAM);C(w*.13,h*.27,h*.03,INK);C(w*.25,h*.27,h*.03,INK);P(RED,.33,.47,.4,.38,.4,.66,.33,.57);for(let i=0;i<9;i++)C(w*(.05+i*.115),h*1.02,h*.13,INK)}
+if(k==6){C(w*.72,h*.34,h*.2,RED);P(TEAL,0,.72,1,.72,1,1,0,1);for(let i=0;i<6;i++){const a=.08+i*.1;P(INK,a,.72,a,.34+i%3*.1,a+.07,.34+i%3*.1,a+.07,.72)}P(CREAM,.68,.78,.92,.78,.87,.86,.72,.86);P(CREAM,.79,.5,.79,.76,.9,.76)}
+g.restore();g.lineWidth=5;g.strokeStyle=INK;g.strokeRect(x,y,w,h)}
+
+function cover(){const[c,g]=mk();g.fillStyle='#1b2740';g.fillRect(0,0,W,H);art(g,2,60,450,W-120,830);g.textAlign='center';
+g.fillStyle=CREAM;g.fillRect(70,70,W-140,330);g.fillStyle=RED;F(g,0,190,'Playfair Display','900');g.fillText('MERIDIAN',W/2,270,W-200);
+g.fillStyle=INK;F(g,0,40,'Old Standard TT','italic');g.fillText('The magazine of a curious age  •  Issue No. 1',W/2,352);
+g.fillStyle=CREAM;F(g,0,100,'Playfair Display','900');g.fillText('Back to the Moon',W/2,1400,W-160);
+F(g,0,44);['The machine at the next desk','Markets keep a wary calm','The long coat returns'].forEach((t,i)=>g.fillText(t,W/2,1485+i*62));
+F(g,0,30,'Old Standard TT','italic');g.fillText('A demonstration issue with illustrative stories',W/2,1700);
+g.fillStyle=CREAM;g.fillRect(960,1540,200,130);g.fillStyle=INK;for(let i=0,x=975;x<1140;i++){const b=2+i*7%3*2;g.fillRect(x,1552,b,88);x+=b+4}F(g,0,22);g.fillText('9 770261 2026',1060,1662);
+const s=g.createLinearGradient(0,0,70,0);s.addColorStop(0,'#0009');s.addColorStop(.5,'#fff3');s.addColorStop(1,'#0000');g.fillStyle=s;g.fillRect(0,0,70,H);return c}
+
+function page([sec,head,deck,k,paras,quote],n){const[c,g]=mk(),M=90,CW=(W-2*M-50)/2;
+g.fillStyle=INK;F(g,0,32,'Old Standard TT','italic');g.fillText('Meridian',M,80);g.textAlign='right';g.fillText(sec,W-M,80);g.fillRect(M,100,W-2*M,4);
+g.textAlign='center';let hs=96;do F(g,0,hs--,'Playfair Display','900');while(g.measureText(head).width>W-2*M);g.fillText(head,W/2,215);
+F(g,0,38,'Old Standard TT','italic');g.fillText(deck,W/2,285,W-2*M);art(g,k,M,325,W-2*M,540);
+/* largest body size that fits two columns */
+const top=930,bot=1520;let fs=37,L;
+for(;fs>24;fs--){F(g,0,fs);L=[];paras.forEach(p=>wrap(g,p,CW-fs).forEach((t,i,a)=>L.push({t,ind:i?0:fs,end:i==a.length-1})));if(Math.ceil(L.length/2)*fs*1.34<=bot-top)break}
+g.textAlign='left';g.fillStyle=INK;F(g,0,fs);const half=Math.ceil(L.length/2);
+L.forEach((l,i)=>{const col=i<half?0:1;let x=M+col*(CW+50)+l.ind;const y=top+(i-col*half)*fs*1.34,words=l.t.split(' ');
+const gap=l.end?g.measureText(' ').width:(CW-l.ind-words.reduce((s,w)=>s+g.measureText(w).width,0))/(words.length-1||1);
+words.forEach(w=>{g.fillText(w,x,y);x+=g.measureText(w).width+gap})});
+g.fillRect(M,1550,W-2*M,3);g.fillRect(M,1662,W-2*M,3);g.textAlign='center';g.fillStyle=RED;F(g,0,46,'Old Standard TT','italic');g.fillText('“'+quote+'”',W/2,1622,W-2*M);
+g.fillStyle=INK;F(g,0,28);g.fillText(n,W/2,1710);return c}
+
+async function start(){
+try{await Promise.race([Promise.all(["900 40px 'Playfair Display'","40px 'Old Standard TT'","italic 40px 'Old Standard TT'"].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+const pics=[cover(),...S.map((s,i)=>page(s,i+2))];
+const stage=document.getElementById('stage');
+let ren;try{ren=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){
+pics.forEach(c=>{c.style.cssText='width:min(100%,620px);margin:0 auto 16px';stage.append(c)});stage.style.touchAction='auto';num.textContent='3D unavailable: scroll to read';prev.hidden=next.hidden=true;return}
+ren.setPixelRatio(Math.min(devicePixelRatio,2));stage.append(ren.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);
+const tex=pics.map(c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=ren.capabilities.getMaxAnisotropy();return t});
+const vs=`uniform float p,z;varying vec2 v;varying float a,px;
+void main(){v=uv;float th=p*3.14159265,s=position.x,k=-sin(th)*.9-.0001;a=th+k*s;
+vec3 q=vec3((sin(a)-sin(th))/k,position.y,(cos(th)-cos(a))/k+z);px=q.x;
+gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`;
+const fsh=`uniform sampler2D f,b;uniform float p,turn;varying vec2 v;varying float a,px;
+void main(){bool front=gl_FrontFacing;vec3 c=front?texture2D(f,v).rgb:texture2D(b,vec2(1.-v.x,v.y)).rgb;
+float grain=fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453)-.5;
+float bend=abs(sin(a));c*=1.-.28*bend;c+=pow(bend,8.)*.09;
+c*=1.-.3*exp(-v.x*18.);
+c+=.07*exp(-pow((v.x+v.y*.6-1.05)*5.,2.));
+if(p<.001||p>.999)c*=1.-.3*sin(turn*3.14159)*(1.-smoothstep(0.,.9,abs(px-cos(turn*3.14159)*.7)));
+gl_FragColor=vec4(c+grain*.035,1.);}`;
+const N=pics.length/2,geo=new THREE.PlaneGeometry(1,1.414,80,1);geo.translate(.5,0,0);
+const turn={value:0};
+const leaves=[...Array(N)].map((_,i)=>{const u={p:{value:0},z:{value:0},turn,f:{value:tex[2*i]},b:{value:tex[2*i+1]}};
+const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fsh,side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);return u});
+/* a physical body: tilted group, stacked page edges, soft shadow on the table */
+const pivot=new THREE.Group(),book=new THREE.Group();scene.add(pivot);pivot.add(book);leaves.length&&scene.children.filter(o=>o.isMesh).forEach(m=>book.add(m));
+const paint=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)};
+const stripes=side=>new THREE.MeshBasicMaterial({map:paint(64,64,g=>{g.fillStyle='#d8c9a6';g.fillRect(0,0,64,64);g.fillStyle='#8d7c5c';for(let i=0;i<64;i+=8)side?g.fillRect(i,0,2,64):g.fillRect(0,i,64,2)})});
+const paper=new THREE.MeshBasicMaterial({color:0xcdbd98}),sx=stripes(true),sy=stripes(false);
+/* box faces: +x, -x, +y, -y, +z, -z. On the side faces depth runs along u, on top and bottom along v */
+const blocks=[-1,1].map(s=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,1.414,1),[sx,sx,sy,sy,paper,paper]);m.position.x=s*.503;book.add(m);return m});
+const shade=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(256,256,g=>{g.filter='blur(18px)';g.fillStyle='#000b';g.fillRect(36,36,184,184)})}));book.add(shade);
+/* reading desk behind the magazine */
+const desk={A:{value:1},T:{value:0}};
+const table=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:desk,depthTest:false,depthWrite:false,
+vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`uniform float A,T;varying vec2 v;
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+5.3;a*=.5;}return s;}
+mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+float rect(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
+float fill(float d){return 1.-smoothstep(-.0015,.0015,d);}
+void shade(inout vec3 c,float d){c*=1.-.55*(1.-smoothstep(-.01,.05,d));}
+void main(){vec2 u=(v-.5)*vec2(A,1.),off=vec2(-.022,.03);
+float plank=floor(u.y*4.5+.5),g=fbm(vec2(u.x*2.+plank*7.,u.y*38.+fbm(u*vec2(3.,9.)+plank)*5.));
+vec3 c=mix(vec3(.13,.065,.03),vec3(.36,.2,.09),g);c*=.85+.3*hs(vec2(plank,3.));c*=1.-.6*(1.-smoothstep(0.,.025,abs(fract(u.y*4.5)-.5)));
+/* letter */
+vec2 p=rot(.28)*(u-vec2(-A*.5+.2,-.27));shade(c,rect(p-off*.4,vec2(.17,.22)));
+vec3 paper=vec3(.78,.7,.52)*(.85+.25*fbm(p*14.));paper*=1.-.45*step(.8,fract(p.y*30.))*step(abs(p.x),.13)*step(abs(p.y),.17)*step(.4,ns(p*vec2(90.,30.)));
+c=mix(c,paper,fill(rect(p,vec2(.17,.22))));
+/* coffee */
+p=u-vec2(A*.5-.2,.29);float r=length(p);shade(c,length(p-off)-.14);
+c=mix(c,vec3(.82,.77,.65)*(.8+.6*(p.y-p.x)),fill(r-.14));c*=1.-.25*fill(abs(r-.105)-.004);
+c=mix(c,vec3(.85,.8,.68),fill(abs(length(p-vec2(-.105,-.02))-.032)-.012));shade(c,length(p-off*.5)-.09);
+c=mix(c,vec3(.9,.86,.74)*(.85+.9*(p.y-p.x)),fill(r-.092));
+c=mix(c,vec3(.16,.07,.025)+.3*exp(-length(p-vec2(-.025,.03))*70.),fill(r-.076));
+float st=fbm(vec2(p.x*22.+sin(p.y*20.-T)*.8,p.y*9.-T*.6));c+=smoothstep(.45,.85,st)*exp(-pow((p.x+.02)*18.,2.))*smoothstep(0.,.06,p.y)*(1.-smoothstep(.08,.2,p.y))*.3;
+/* fountain pen */
+p=u-vec2(A*.5-.19,-.24);vec2 a=vec2(-.07,-.17),b=vec2(.05,.14);shade(c,seg(p-off*.6,a,b)-.022);
+float d=seg(p,a,b)-.022,along=dot(p-a,normalize(b-a));
+vec3 pen=vec3(.04,.05,.09)+.5*exp(-pow((seg(p,a,b)-.008)*200.,2.));if(abs(along-.2)<.014||along<.02)pen=vec3(.85,.62,.22)*(1.-d*12.);
+c=mix(c,pen,fill(d));
+/* spectacles */
+p=rot(-.35)*(u-vec2(-A*.5+.21,.31));vec2 q=vec2(abs(p.x)-.082,p.y);
+float fr=min(abs(length(q)-.06)-.006,seg(p,vec2(-.025,.012),vec2(.025,.012))-.005);fr=min(fr,seg(q,vec2(.062,0.),vec2(.1,-.11))-.005);
+shade(c,fr-off.y*.4);c+=fill(length(q)-.056)*(.04+.12*exp(-pow((q.x+q.y)*40.,2.)));
+c=mix(c,vec3(.75,.55,.22)*(.8+4.*q.y),fill(fr));
+/* lamp light, dust, vignette */
+float lamp=exp(-dot(u-vec2(-.15,.2),u-vec2(-.15,.2))*1.6);c*=.35+1.15*lamp*vec3(1.08,.96,.78);c+=vec3(.12,.07,.02)*lamp;
+for(int i=0;i<3;i++){float f=float(i),s=14.+f*9.;vec2 w=u*s+vec2(sin(T*.1+f)*.6,-T*(.12+f*.05));vec2 id=floor(w),o=vec2(hs(id),hs(id+9.))*.6+.2;
+c+=vec3(1.,.85,.55)*step(.82,hs(id+f*31.))*exp(-length(fract(w)-o)*26.)*lamp*(.5+.5*sin(T+hs(id)*9.));}
+c*=smoothstep(-.02,.28,v.y)*.6+.4;c+=(hs(v*800.)-.5)*.025;
+gl_FragColor=vec4(c,1.);}`}));
+table.renderOrder=-1;table.frustumCulled=false;scene.add(table);
+let mx=0,my=0;stage.onpointermove=e=>{mx=e.clientX/stage.clientWidth-.5;my=e.clientY/stage.clientHeight-.5};
+/* view = page index on narrow screens, spread index on wide ones */
+let view=0,one=false,pos=Array(N).fill(0),drag=null,camX=.5;
+const max=()=>one?2*N-1:N;
+const turned=()=>one?Math.ceil(view/2):view;
+function go(v){view=Math.max(0,Math.min(max(),v));num.textContent=one?`Page ${view+1} of ${2*N}`:view==0?'Cover':view==N?'Back page':`Pages ${2*view}–${2*view+1}`}
+function size(){const w=stage.clientWidth,h=stage.clientHeight,was=one;one=w/h<1;ren.setSize(w,h);cam.aspect=w/h;
+const t=Math.tan(15*Math.PI/180),d=Math.max(1.7/2/t,(one?1.22:2.35)/2/t/cam.aspect);cam.position.z=d;cam.updateProjectionMatrix();
+if(was!=one)view=one?Math.max(0,view*2-1):Math.ceil(view/2);go(view)}
+addEventListener('resize',size);size();
+prev.onclick=()=>go(view-1);next.onclick=()=>go(view+1);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(view+1);if(e.key=='ArrowLeft')go(view-1)});
+stage.onpointerdown=e=>{drag=e.clientX;stage.setPointerCapture(e.pointerId)};
+stage.onpointerup=e=>{if(drag===null)return;const d=e.clientX-drag;drag=null;
+if(Math.abs(d)>30)go(view+(d<0?1:-1));else go(view+(e.clientX>stage.clientWidth/2?1:-1))};
+let last=performance.now();
+ren.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.05);last=now;const t=turned();let moving=0;
+leaves.forEach((u,i)=>{const goal=i<t?1:0,step=dt*1.3;pos[i]+=Math.max(-step,Math.min(step,goal-pos[i]));
+const x=pos[i],e=x*x*(3-2*x);u.p.value=e;u.z.value=.003*((N-i)*(1-e)+(i+1)*e);if(x>0&&x<1)moving=e});
+turn.value=moving;desk.A.value=cam.aspect;desk.T.value=now/1000;
+const goalX=one?(view%2?-.5:.5):view==0?.5:view==N?-.5:0;
+camX+=(goalX-camX)*Math.min(1,dt*5);book.position.x=-camX;
+const done=pos.reduce((a,b)=>a+b,0),count=[done,N-done];
+blocks.forEach((m,i)=>{const d=.028*count[i];m.visible=d>.001;m.scale.z=d||.001;m.position.z=-.004-d/2});
+const L=Math.min(1,done),R=Math.min(1,N-done);shade.scale.set((L+R)*1.2,1.7,1);shade.position.set((R-L)/2+.03,-.06,-.14);
+const shut=1-Math.min(L,R);
+pivot.rotation.set(-.2+my*.12,-.08-.26*shut+mx*.18,.025*shut);
+ren.render(scene,cam)});
+}
+start();
+</script>
+</body>
+</html>
